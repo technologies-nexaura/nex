@@ -20,8 +20,8 @@ export function pageMetadata(locale: Locale, title: string, description: string,
     title,
     description,
     ...(base && { alternates: { canonical: current, languages: { en: `${base}${paths.en}`, de: `${base}${paths.de}`, "x-default": `${base}${paths.en}` } } }),
-    openGraph: { type: "website", siteName: "NexAura Technologies", title, description, locale: locale === "de" ? "de_DE" : "en_US", ...(current && { url: current }) },
-    twitter: { card: "summary", title, description },
+    openGraph: { type: "website", siteName: "NexAura Technologies", title, description, locale: locale === "de" ? "de_DE" : "en_US", ...(current && { url: current }), ...(base && { images: [`${base}/social-image`] }) },
+    twitter: { card: "summary_large_image", title, description, ...(base && { images: [`${base}/social-image`] }) },
   };
 }
 

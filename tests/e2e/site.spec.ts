@@ -35,6 +35,15 @@ test("contact form validates required fields without sending", async ({ page }) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("portfolio filters distinguish concepts from client projects", async ({ page }) => {
+  await page.goto("/en/projects");
+  await expect(page.getByText("CONCEPT – NOT CLIENT WORK", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Client projects", exact: true }).click();
+  await expect(page.getByText("No projects have been published in this category yet.")).toBeVisible();
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Knowledge assistant concept/ })).toBeVisible();
+});
+
 test("localized pages have canonical and language metadata", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop");
   test.setTimeout(120000);

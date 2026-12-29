@@ -132,3 +132,12 @@ export const serviceDetails: Record<string, Record<Locale, Detail>> = {
     },
   },
 };
+
+export const serviceBenefits: Record<string, Record<Locale, string>> = {
+  "ai-solutions": { en: "Potential benefits include faster access to relevant information and more consistent support for human decisions. Results depend on data quality and evaluation.", de: "Mögliche Vorteile sind ein schnellerer Zugang zu relevanten Informationen und eine konsistentere Unterstützung menschlicher Entscheidungen. Die Ergebnisse hängen von Datenqualität und Evaluierung ab." },
+  "ai-automation": { en: "Well-chosen automation can reduce repetitive handling and make exceptions easier to track; actual time savings depend on the process.", de: "Geeignete Automatisierung kann Routinearbeit reduzieren und Ausnahmen transparenter machen. Die tatsächliche Zeitersparnis hängt vom Prozess ab." },
+  "cloud-solutions": { en: "A considered cloud foundation can make changes more repeatable and provide clearer operational visibility.", de: "Eine durchdachte Cloud-Basis kann Änderungen reproduzierbarer machen und mehr Transparenz im Betrieb schaffen." },
+  "software-development": { en: "Software tailored to a workflow can reduce duplicate entry and give teams a clearer way to manage information.", de: "Auf Arbeitsabläufe zugeschnittene Software kann doppelte Dateneingabe reduzieren und Informationen übersichtlicher machen." },
+  "it-consulting": { en: "A documented roadmap helps stakeholders compare trade-offs and prioritize investments before committing to implementation.", de: "Eine dokumentierte Roadmap hilft Beteiligten, Zielkonflikte abzuwägen und Investitionen vor der Umsetzung zu priorisieren." },
+  "media-design": { en: "Clearer journeys and consistent interfaces can help users navigate tasks with less friction; usability should be verified with testing.", de: "Klare Abläufe und konsistente Oberflächen können Nutzenden Aufgaben erleichtern. Die Gebrauchstauglichkeit sollte durch Tests überprüft werden." },
+};

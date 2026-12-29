@@ -1,0 +1,15 @@
+"use client";
+
+import { useState } from "react";
+import type { Locale } from "@/lib/content";
+import type { Project } from "@/lib/projects";
+import { ProjectCard } from "./project-card";
+
+export function ProjectFilter({ projects, locale }: { projects: Project[]; locale: Locale }) {
+  const [filter, setFilter] = useState<"all" | "client" | "demonstrations">("all");
+  const [category, setCategory] = useState("");
+  const labels = locale === "de" ? ["Alle", "Kundenprojekte", "Konzepte und interne Projekte"] : ["All", "Client projects", "Concepts and internal work"];
+  const categories = Array.from(new Set(projects.map((project) => project.content[locale].category)));
+  const visible = projects.filter((project) => (filter === "all" || (filter === "client" ? project.type === "client" : project.type !== "client")) && (!category || project.content[locale].category === category));
+  return <><div className="project-filters" role="group" aria-label={locale === "de" ? "Projekte filtern" : "Filter projects"}>{(["all", "client", "demonstrations"] as const).map((value, index) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{labels[index]}</button>)}<label className="project-category">{locale === "de" ? "Kategorie" : "Category"} <select value={category} onChange={(event) => setCategory(event.target.value)}><option value="">{locale === "de" ? "Alle Kategorien" : "All categories"}</option>{categories.map((value) => <option key={value} value={value}>{value}</option>)}</select></label></div>{visible.length ? <div className="project-grid">{visible.map((project) => <ProjectCard key={project.slug} project={project} locale={locale} />)}</div> : <p>{locale === "de" ? "In dieser Kategorie sind noch keine Projekte veröffentlicht." : "No projects have been published in this category yet."}</p>}</>;
+}

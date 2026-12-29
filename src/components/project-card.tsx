@@ -10,6 +10,6 @@ export function ProjectCard({ project, locale }: { project: Project; locale: Loc
   const label = project.type === "concept" ? (locale === "de" ? "KONZEPT – KEIN KUNDENPROJEKT" : "CONCEPT – NOT CLIENT WORK") : project.type === "internal" ? (locale === "de" ? "INTERNE DEMONSTRATION" : "INTERNAL DEMONSTRATION") : (locale === "de" ? "KUNDENPROJEKT" : "CLIENT PROJECT");
   return <Link className="project-card" href={`/${locale}/projects/${project.slug}`}>
     {image ? <Image className="project-card-image" src={image.src} alt={image.alt[locale]} width={900} height={500} /> : <div className="project-visual" aria-hidden="true"><span>✳</span><i /><i /><i /></div>}
-    <div className="project-card-content"><span className="project-label">{label} / {content.category}</span><h3>{content.title}</h3><p>{content.description}</p><span className="inline-link">{locale === "de" ? "Konzept ansehen" : "Explore concept"} <ArrowUpRight size={16} /></span></div>
+    <div className="project-card-content"><span className="project-label">{label} / {content.category}</span><h3>{content.title}</h3><p>{content.description}</p><span className="inline-link">{locale === "de" ? "Projekt ansehen" : "Explore project"} <ArrowUpRight size={16} /></span></div>
   </Link>;
 }

@@ -177,3 +177,8 @@ main:focus{outline:none}
 .contact-form .consent-label input{width:18px;height:18px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--primary)}
 .contact-form .consent-label span{margin:0;color:#d5def0;font-size:12px}
 .field-error{color:#ffb6aa;font-size:12px;margin:0}
+.project-filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
+.project-filters button{border:1px solid #354764;background:#111b30;color:#d5def0;border-radius:6px;padding:12px 16px;cursor:pointer;font-size:13px}
+.project-filters button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.project-category{display:flex;align-items:center;gap:8px;color:#d5def0;font-size:13px}
+.project-category select{border:1px solid #354764;background:#111b30;color:#d5def0;border-radius:6px;padding:12px}

@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { ContactBanner, Label } from "@/components/content-blocks";
-import { ProjectCard } from "@/components/project-card";
+import { ProjectFilter } from "@/components/project-filter";
 import { isLocale } from "@/lib/content";
-import { projects } from "@/lib/projects";
+import { getProjects } from "@/lib/sanity-content";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -14,5 +14,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ProjectsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <><section className="container page-section"><Label>{locale === "de" ? "PROJEKTE UND KONZEPTE" : "PROJECTS AND CONCEPTS"}</Label><h1>{locale === "de" ? "Ideen greifbar machen." : "Ideas made tangible."}</h1><p className="page-intro">{locale === "de" ? "Entdecken Sie illustrative Konzepte. Verifizierte Kundenprojekte ergänzen wir nur mit entsprechender Freigabe." : "Explore illustrative concepts. Verified client work will only be added with permission."}</p><div className="project-grid">{projects.map((project) => <ProjectCard key={project.slug} project={project} locale={locale} />)}</div></section><ContactBanner locale={locale} /></>;
+  const projects = await getProjects();
+  return <><section className="container page-section"><Label>{locale === "de" ? "PROJEKTE UND KONZEPTE" : "PROJECTS AND CONCEPTS"}</Label><h1>{locale === "de" ? "Ideen greifbar machen." : "Ideas made tangible."}</h1><p className="page-intro">{locale === "de" ? "Entdecken Sie illustrative Konzepte und freigegebene Kundenprojekte." : "Explore illustrative concepts and approved client work."}</p><ProjectFilter projects={projects} locale={locale} /></section><ContactBanner locale={locale} /></>;
 }

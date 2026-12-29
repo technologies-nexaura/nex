@@ -3,5 +3,5 @@ import { siteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   const base = siteUrl();
-  return { rules: { userAgent: "*", allow: "/", disallow: "/api/" }, ...(base && { sitemap: `${base}/sitemap.xml` }) };
+  return { rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/studio/"] }, ...(base && { sitemap: `${base}/sitemap.xml` }) };
 }
