@@ -1,42 +1,66 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { ArrowUpRight } from "lucide-react";
-import { contactSchema, type ContactValues } from "@/lib/contact";
+import { budgetOptions, contactSchema, type ContactValues } from "@/lib/contact";
 import { copy, services, type Locale } from "@/lib/content";
 import { Button } from "@/components/ui/button";
 
 export function EnquiryForm({ locale }: { locale: Locale }) {
   const t = copy[locale];
+  const de = locale === "de";
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
+  const [token, setToken] = useState("");
+  const widget = useRef<TurnstileInstance>(null);
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ContactValues>({ resolver: zodResolver(contactSchema) });
+  const budgets = de ? ["Unter 5.000 €", "5.000 – 10.000 €", "10.000 – 25.000 €", "25.000 – 50.000 €", "Über 50.000 €", "Noch offen"] : ["Under €5,000", "€5,000 – €10,000", "€10,000 – €25,000", "€25,000 – €50,000", "Over €50,000", "Not decided yet"];
+  const required = de ? "Bitte geben Sie einen gültigen Wert ein." : "Please enter a valid value.";
+
   async function submit(values: ContactValues) {
     setStatus(null);
+    if (!token) {
+      setStatus({ ok: false, message: de ? "Bitte schließen Sie die Sicherheitsprüfung ab." : "Please complete the security check." });
+      return;
+    }
     try {
-      const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
+      const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...values, locale, token }) });
       if (!response.ok) {
-        setStatus({ ok: false, message: response.status === 503 ? t.unconfigured : t.error });
+        setStatus({ ok: false, message: response.status === 503 ? t.unconfigured : response.status === 429 ? (de ? "Zu viele Anfragen. Bitte versuchen Sie es später erneut." : "Too many requests. Please try again later.") : t.error });
         return;
       }
+      const result: { acknowledged?: boolean } = await response.json();
       reset();
-      setStatus({ ok: true, message: t.success });
+      setStatus({ ok: true, message: result.acknowledged ? t.success : (de ? "Ihre Anfrage wurde gesendet. Eine Bestätigungs-E-Mail konnte nicht zugestellt werden." : "Your enquiry was sent, but we couldn't send a confirmation email.") });
     } catch {
-      setStatus({ ok: false, message: t.error });
+      setStatus({ ok: false, message: de ? "Der Sendestatus konnte nicht bestätigt werden. Bitte prüfen Sie Ihre Verbindung, bevor Sie es erneut versuchen." : "We couldn't confirm whether your enquiry was sent. Please check your connection before trying again." });
+    } finally {
+      setToken("");
+      widget.current?.reset();
     }
   }
+
   return <form className="contact-form" onSubmit={handleSubmit(submit)} noValidate>
     <div className="form-row">
-      <label>{t.name}<input autoComplete="name" required aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} {...register("name")} />{errors.name && <span id="name-error">{t.required}</span>}</label>
-      <label>{t.email}<input type="email" autoComplete="email" required aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />{errors.email && <span id="email-error">{t.required}</span>}</label>
+      <label>{t.name}<input autoComplete="name" required aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} {...register("name")} />{errors.name && <span id="name-error">{required}</span>}</label>
+      <label>{t.email}<input type="email" autoComplete="email" required aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />{errors.email && <span id="email-error">{de ? "Bitte geben Sie eine gültige E-Mail-Adresse ein." : "Please enter a valid email address."}</span>}</label>
     </div>
     <div className="form-row">
-      <label>{t.service}<select defaultValue="" required aria-invalid={!!errors.service} aria-describedby={errors.service ? "service-error" : undefined} {...register("service")}><option value="" disabled>{t.choose}</option>{services.map((service) => <option key={service.slug} value={service.en.title}>{service[locale].title}</option>)}</select>{errors.service && <span id="service-error">{t.required}</span>}</label>
-      <label>{t.budget} <small>({t.optional})</small><select defaultValue="" {...register("budget")}><option value="">{t.optional}</option><option>€5,000 – €10,000</option><option>€10,000 – €25,000</option><option>€25,000 – €50,000</option><option>€50,000+</option></select></label>
+      <label>{de ? "Unternehmen" : "Company"} <small>({t.optional})</small><input autoComplete="organization" aria-invalid={!!errors.company} aria-describedby={errors.company ? "company-error" : undefined} {...register("company")} />{errors.company && <span id="company-error">{required}</span>}</label>
+      <label>{de ? "Land" : "Country"}<input autoComplete="country-name" required aria-invalid={!!errors.country} aria-describedby={errors.country ? "country-error" : undefined} {...register("country")} />{errors.country && <span id="country-error">{required}</span>}</label>
     </div>
-    <label>{t.message}<textarea rows={5} required placeholder={t.messagePlaceholder} aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} {...register("message")} />{errors.message && <span id="message-error">{t.required}</span>}</label>
-    <Button type="submit" disabled={isSubmitting}>{isSubmitting ? t.sending : t.send}<ArrowUpRight size={17} /></Button>
+    <div className="form-row">
+      <label>{t.service}<select defaultValue="" required aria-invalid={!!errors.service} aria-describedby={errors.service ? "service-error" : undefined} {...register("service")}><option value="" disabled>{t.choose}</option>{services.map((service) => <option key={service.slug} value={service.slug}>{service[locale].title}</option>)}</select>{errors.service && <span id="service-error">{required}</span>}</label>
+      <label>{t.budget}<select defaultValue="" required aria-invalid={!!errors.budget} aria-describedby={errors.budget ? "budget-error" : undefined} {...register("budget")}><option value="" disabled>{de ? "Budget auswählen" : "Select a budget"}</option>{budgetOptions.map((option, index) => <option key={option} value={option}>{budgets[index]}</option>)}</select>{errors.budget && <span id="budget-error">{required}</span>}</label>
+    </div>
+    <label>{t.message}<textarea rows={5} required placeholder={t.messagePlaceholder} aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} {...register("message")} />{errors.message && <span id="message-error">{de ? "Bitte beschreiben Sie Ihr Projekt mit mindestens 10 Zeichen." : "Please describe your project in at least 10 characters."}</span>}</label>
+    <label className="consent-label"><input type="checkbox" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "consent-error" : undefined} {...register("consent")} /><span>{de ? "Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage verarbeitet und zur Kontaktaufnahme verwendet werden." : "I agree to my details being processed to handle my enquiry and contact me about it."}</span></label>
+    {errors.consent && <p className="field-error" id="consent-error">{de ? "Bitte bestätigen Sie Ihre Einwilligung." : "Please confirm your consent."}</p>}
+    {siteKey ? <Turnstile ref={widget} siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken("")} onError={() => { setToken(""); setStatus({ ok: false, message: de ? "Die Sicherheitsprüfung konnte nicht geladen werden." : "The security check could not be loaded." }); }} options={{ theme: "dark", language: locale, size: "flexible" }} /> : <p className="field-error">{t.unconfigured}</p>}
+    <Button type="submit" disabled={isSubmitting || !siteKey}>{isSubmitting ? t.sending : t.send}<ArrowUpRight size={17} /></Button>
     {status && <p className={status.ok ? "form-status success" : "form-status error"} role="status">{status.message}</p>}
   </form>;
 }

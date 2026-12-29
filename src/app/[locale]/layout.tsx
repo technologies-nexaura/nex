@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/react";
 import { Footer, Header } from "@/components/layout";
 import { isLocale, locales } from "@/lib/content";
+import { jsonLd, siteUrl } from "@/lib/seo";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -22,5 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LocaleLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <html lang={locale}><body><a className="skip-link" href="#main-content">{locale === "de" ? "Zum Inhalt springen" : "Skip to content"}</a><div id="top"><Header locale={locale} /><main id="main-content" tabIndex={-1}>{children}</main><Footer locale={locale} /></div>{process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true" && <Analytics />}</body></html>;
+  const base = siteUrl();
+  const organization = { "@context": "https://schema.org", "@type": "Organization", name: "NexAura Technologies", ...(base && { url: base }) };
+  return <html lang={locale}><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organization) }} /><a className="skip-link" href="#main-content">{locale === "de" ? "Zum Inhalt springen" : "Skip to content"}</a><div id="top"><Header locale={locale} /><main id="main-content" tabIndex={-1}>{children}</main><Footer locale={locale} /></div>{process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true" && <Analytics />}</body></html>;
 }

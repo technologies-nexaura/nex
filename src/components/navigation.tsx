@@ -13,10 +13,11 @@ export function Navigation({ locale }: { locale: Locale }) {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const t = copy[locale];
-  const paths = [`/${locale}`, `/${locale}/services`, `/${locale}/about`, `/${locale}/contact`];
+  const paths = [`/${locale}`, `/${locale}/services`, `/${locale}/projects`, `/${locale}/about`, `/${locale}/contact`];
   const other: Locale = locale === "en" ? "de" : "en";
   const currentService = services.find((s) => servicePath(locale, s) === pathname);
   const translatedPath = currentService ? servicePath(other, currentService) : pathname.replace(`/${locale}`, `/${other}`);
+  useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) {
@@ -45,7 +46,7 @@ export function Navigation({ locale }: { locale: Locale }) {
     <Logo locale={locale} />
     <nav id="main-navigation" className={open ? "navigation open" : "navigation"} aria-label={locale === "en" ? "Main navigation" : "Hauptnavigation"}>
       {t.nav.map((label, index) => {
-        const active = pathname === paths[index] || (index === 1 && pathname.startsWith(`${paths[index]}/`));
+        const active = pathname === paths[index] || ((index === 1 || index === 2) && pathname.startsWith(`${paths[index]}/`));
         return <Link key={label} href={paths[index]} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>;
       })}
       <Link href={translatedPath} hrefLang={other} lang={other} aria-label={other === "de" ? "Deutsch" : "English"} onClick={() => setOpen(false)} className="language-switch">{other.toUpperCase()} <span aria-hidden="true">↗</span></Link>

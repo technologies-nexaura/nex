@@ -1,0 +1,63 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ limit: vi.fn(), send: vi.fn() }));
+vi.mock("@upstash/redis", () => ({ Redis: class Redis {} }));
+vi.mock("@upstash/ratelimit", () => ({ Ratelimit: class Ratelimit { static slidingWindow() { return {}; } limit = mocks.limit; } }));
+vi.mock("resend", () => ({ Resend: class Resend { emails = { send: mocks.send }; } }));
+import { POST } from "../src/app/api/contact/route";
+
+const valid = { name: "Jane Smith", email: "jane@example.com", country: "Germany", company: "", service: "ai-solutions", budget: "undecided", message: "We need help with our knowledge base.", consent: true, locale: "en", token: "valid-token" };
+const envKeys = ["RESEND_API_KEY", "CONTACT_EMAIL", "RESEND_FROM_EMAIL", "TURNSTILE_SECRET_KEY", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"] as const;
+const oldEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
+function request(body: unknown) { return new Request("http://localhost/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); }
+
+beforeEach(() => {
+  for (const key of envKeys) process.env[key] = "test";
+  mocks.limit.mockReset().mockResolvedValue({ success: true });
+  mocks.send.mockReset().mockResolvedValue({ error: null });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 })));
+});
+afterEach(() => {
+  for (const key of envKeys) {
+    if (oldEnv[key] === undefined) delete process.env[key];
+    else process.env[key] = oldEnv[key];
+  }
+  vi.unstubAllGlobals();
+});
+
+describe("contact endpoint", () => {
+  it("fails closed when services are not configured", async () => {
+    delete process.env.TURNSTILE_SECRET_KEY;
+    expect((await POST(request(valid))).status).toBe(503);
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+  it("rejects invalid submissions and rate-limited requests", async () => {
+    expect((await POST(request({ ...valid, consent: false }))).status).toBe(400);
+    mocks.limit.mockResolvedValue({ success: false });
+    expect((await POST(request(valid))).status).toBe(429);
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+  it("rejects a failed Turnstile verification", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: false }), { status: 200 })));
+    expect((await POST(request(valid))).status).toBe(400);
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+  it("sends a notification and a localized acknowledgement", async () => {
+    const response = await POST(request({ ...valid, locale: "de" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ success: true, acknowledged: true });
+    expect(mocks.send).toHaveBeenCalledTimes(2);
+    expect(mocks.send.mock.calls[1][0].to).toBe(valid.email);
+    expect(mocks.send.mock.calls[1][0].subject).toContain("Ihre Anfrage");
+  });
+  it("does not claim the enquiry failed when only the acknowledgement fails", async () => {
+    mocks.send.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: "failure" } });
+    const response = await POST(request(valid));
+    expect(await response.json()).toEqual({ success: true, acknowledged: false });
+  });
+  it("fails closed when the limiter is unavailable", async () => {
+    mocks.limit.mockRejectedValue(new Error("unavailable"));
+    expect((await POST(request(valid))).status).toBe(503);
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+});

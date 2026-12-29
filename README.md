@@ -1,26 +1,47 @@
 # NexAura Technologies
 
-A responsive Next.js App Router site with English and German home, services, about and contact pages. Each service has a localized landing page. Content and translations are initial editorial copy and should be reviewed before publication.
+An English/German Next.js App Router site for an international IT services business. The homepage, six service landing pages, About, Contact and Projects use local structured content. The only example project is explicitly labelled as a concept, not client work.
 
-## Frontend system
-
-Shared colors, spacing, typography, and effects are defined as CSS variables in `src/app/globals.css` and exposed to Tailwind in `tailwind.config.ts`. Reusable navigation, logo, buttons, section headings, service cards, enquiry form, and contact banners live in `src/components`. The navigation adapts at the tablet breakpoint and supports keyboard dismissal; the animated hero and scroll reveals honor reduced-motion preferences. Content stays visible when JavaScript or intersection observers are unavailable.
-
-## Run locally
+## Local development and checks
 
 ```bash
-npm install
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000), which redirects to `/en`. The German site is available at `/de`. Run `npm run build` for a production build and `npm run serve` to serve it.
+Open `http://localhost:3000` (redirects to `/en`); the German site is at `/de`. Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. For browser checks, run `npx playwright install chromium firefox webkit` and `npm run test:e2e`. The browser tests use Cloudflare's public test site key and do not send enquiries.
 
-## Configuration
+## Environment and external services
 
-Copy `.env.example` to `.env.local`. Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (a verified Resend sender) and `CONTACT_EMAIL` to enable enquiry notifications. Without them the form reports that it is not configured. No client acknowledgement, CRM storage, rate limiting or Turnstile protection is implemented yet; do not treat the form as launch-ready.
+Set these variables in `.env.local` locally and in the appropriate Vercel environment before building:
 
-Vercel Analytics is disabled by default. Set `NEXT_PUBLIC_ENABLE_ANALYTICS=true` to enable it after reviewing applicable privacy and consent requirements.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Confirmed public origin, e.g. `https://example.com`, without a path. Required at build time for canonical links, hreflang, Open Graph URLs and sitemap entries. Until set, these absolute URLs are omitted and the sitemap is empty. |
+| `RESEND_API_KEY` | Server-only Resend API key. |
+| `RESEND_FROM_EMAIL` | Sender address from a domain verified with Resend. |
+| `CONTACT_EMAIL` | Real destination address for enquiries. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public Cloudflare Turnstile site key. Add the actual website domains to the widget's allowed hostnames. |
+| `TURNSTILE_SECRET_KEY` | Server-only matching Turnstile secret. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Server-only Upstash Redis REST credentials for distributed contact rate limiting. |
+| `NEXT_PUBLIC_ENABLE_ANALYTICS` | Set to `true` to enable Vercel Analytics after privacy review. It defaults to off. |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | Optional settings used only by the currently unused legacy insights query. They do not connect the website to a CMS. |
 
-The previous Sanity insights query remains in `src/lib/insights.ts`, but the new pages currently use local content. A full Sanity Studio, schemas, multilingual content, drafts, visual editing and publishing workflow are planned, not implemented. Similarly, project/case-study pages, industries, blog, legal pages, sitemap, consent management, CI and production deployment remain future work.
+The enquiry form fails closed if any required protection or email service is unconfigured or unavailable. It limits requests to five per ten minutes per Vercel-provided client IP; on other platforms it uses one shared limit rather than trusting a client-supplied IP header. The rate limiter stores its IP-based identifier and request timestamps in Upstash for the rate-limit window; include this processing in the privacy review. A valid Turnstile response is checked server-side before sending. The company notification is sent first; if only the acknowledgement fails, the visitor is told the enquiry was sent but the confirmation could not be sent. Resend acceptance is not a guarantee of final email delivery. No lead database or CRM is configured.
 
-Before launch, supply a confirmed domain, company details and legally reviewed Impressum/privacy content; review translations and vendor data-processing arrangements. Configure Vercel and Cloudflare separately. Do not publish placeholder copy as verified business claims.
+## Content and CMS
+
+Edit `src/lib/content.ts` and `src/lib/service-details.ts` for English/German page and service copy. `src/lib/projects.ts` defines project type (concept, internal or client), translations, challenge, solution, technology, outcomes and optional images with localized alt text. Publish client work and results only with verification and permission. For remote images, configure approved image hosts in Next.js before adding them.
+
+Sanity Studio, schemas, draft preview, visual editing, multilingual content publishing and portfolio integration are **not implemented**. `src/lib/insights.ts` is an unused, read-only experimental query; no Sanity project or token is configured by this repository. There are no published blog/article routes, so Article structured data has not been generated. These require a separately configured Sanity project and an editorial workflow.
+
+## SEO and launch
+
+When `NEXT_PUBLIC_SITE_URL` is set at build time, localized pages emit canonical, English/German hreflang, Open Graph and Twitter metadata. `/robots.txt` and `/sitemap.xml` are generated by Next.js. Organization and service JSON-LD contain no invented address, credentials or social profiles.
+
+Before launch, confirm the production domain, review all English/German copy and capability claims, configure and test real Turnstile, Upstash and Resend credentials, and add verified company contact details. Obtain legal review and publish an Impressum and privacy notice covering enquiry data, retention, providers, international transfers, Cloudflare Turnstile and Google Fonts. The consent checkbox is not a substitute for that review or a complete GDPR compliance solution. Assess analytics and other non-essential tracking requirements before enabling them.
+
+## Deployment
+
+Connect the repository to Vercel, configure the environment variables for the target environment, and verify a preview deployment before promoting a reviewed commit. Configure the verified domain and Cloudflare DNS/WAF separately, including Turnstile allowed hostnames and Vercel domain verification. Rebuild whenever public build-time variables change. No production deployment is performed by this repository's local commands.

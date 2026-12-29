@@ -3,10 +3,12 @@ import { ContactBanner, Label } from "@/components/content-blocks";
 import { ServiceCards } from "@/components/service-cards";
 import { Reveal } from "@/components/reveal";
 import { copy, isLocale } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return { title: locale === "de" ? "Leistungen" : "Services", description: locale === "de" ? copy.de.servicePageText : copy.en.servicePageText };
+  if (!isLocale(locale)) return {};
+  return pageMetadata(locale, locale === "de" ? "IT-Leistungen" : "IT Services", copy[locale].servicePageText, { en: "/en/services", de: "/de/services" });
 }
 
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {

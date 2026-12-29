@@ -19,5 +19,5 @@ export function ContactBanner({ locale }: { locale: Locale }) {
 
 export function Why({ locale }: { locale: Locale }) {
   const t = copy[locale];
-  return <section className="why section-pad"><Reveal className="container why-grid"><div><Label>{t.whyLabel}</Label><h2>{t.whyTitle}</h2></div><div><p>{t.whyText}</p><div className="principles">{t.principles.map((item) => <span key={item}><Check size={16} />{item}</span>)}</div><Link className="inline-link" href={`/${locale}/about`}>{t.nav[2]} <ArrowRight size={16} /></Link></div></Reveal></section>;
+  return <section className="why section-pad"><Reveal className="container why-grid"><div><Label>{t.whyLabel}</Label><h2>{t.whyTitle}</h2></div><div><p>{t.whyText}</p><div className="principles">{t.principles.map((item) => <span key={item}><Check size={16} />{item}</span>)}</div><Link className="inline-link" href={`/${locale}/about`}>{t.nav[3]} <ArrowRight size={16} /></Link></div></Reveal></section>;
 }

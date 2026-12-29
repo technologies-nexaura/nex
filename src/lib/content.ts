@@ -6,12 +6,12 @@ export function isLocale(value: string): value is Locale {
 
 export const copy = {
   en: {
-    nav: ["Home", "Services", "About", "Contact"],
+    nav: ["Home", "Services", "Projects", "About", "Contact"],
     cta: "Let's talk", menu: "Toggle navigation",
     eyebrow: "INTELLIGENT TECHNOLOGY. HUMAN IMPACT.",
     hero: "Build the future with", heroAccent: "intelligent technology.",
     heroText: "We help ambitious businesses turn complex challenges into meaningful progress with AI, cloud and custom software.",
-    heroCta: "Let's talk business", explore: "Explore our services",
+    heroCta: "Discuss your project", explore: "Explore our services",
     ticker: "INNOVATING TODAY. BUILDING TOMORROW.",
     servicesLabel: "WHAT WE DO", servicesTitle: "Ideas meet execution.", servicesText: "From first idea to lasting impact, we bring strategy, design and engineering together.",
     learn: "Explore service", allServices: "Explore all services",
@@ -33,12 +33,12 @@ export const copy = {
     projectNote: "Relevant projects and case studies will be added as they become available.", related: "Relevant projects", consultation: "Request a consultation",
   },
   de: {
-    nav: ["Startseite", "Leistungen", "Über uns", "Kontakt"],
+    nav: ["Startseite", "Leistungen", "Projekte", "Über uns", "Kontakt"],
     cta: "Kontakt", menu: "Navigation öffnen oder schließen",
     eyebrow: "INTELLIGENTE TECHNOLOGIE. MENSCHLICHE WIRKUNG.",
     hero: "Gestalten Sie die Zukunft mit", heroAccent: "intelligenter Technologie.",
     heroText: "Wir helfen ambitionierten Unternehmen, komplexe Herausforderungen mit KI, Cloud und individueller Software in Fortschritt zu verwandeln.",
-    heroCta: "Jetzt sprechen", explore: "Unsere Leistungen",
+    heroCta: "Projekt besprechen", explore: "Unsere Leistungen",
     ticker: "HEUTE INNOVIEREN. MORGEN GESTALTEN.",
     servicesLabel: "WAS WIR TUN", servicesTitle: "Ideen werden Realität.", servicesText: "Von der ersten Idee bis zur nachhaltigen Wirkung verbinden wir Strategie, Design und Entwicklung.",
     learn: "Leistung entdecken", allServices: "Alle Leistungen entdecken",
