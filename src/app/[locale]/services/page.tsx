@@ -15,5 +15,5 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = copy[locale];
-  return <><section className="container page-section"><Label>{t.servicePageLabel}</Label><h1>{t.servicePageTitle}</h1><p className="page-intro">{t.servicePageText}</p><Reveal><ServiceCards locale={locale} /></Reveal></section><ContactBanner locale={locale} /></>;
+  return <><section className="container page-section services-redesign"><Label>{t.servicePageLabel}</Label><h1>{t.servicePageTitle}</h1><p className="page-intro">{t.servicePageText}</p><Reveal><ServiceCards locale={locale} /></Reveal></section><ContactBanner locale={locale} /></>;
 }

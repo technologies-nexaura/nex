@@ -14,7 +14,7 @@ export function SectionHeading({ label, title, description }: { label: string; t
 
 export function ContactBanner({ locale }: { locale: Locale }) {
   const t = copy[locale];
-  return <section className="contact-banner"><Reveal className="container banner-inner"><div><Label>{t.contactLabel}</Label><h2>{t.contactTitle}</h2><p>{t.contactText}</p></div><Button asChild><Link href={`/${locale}/contact`}>{t.cta}<ArrowUpRight size={18} /></Link></Button></Reveal></section>;
+  return <section className="contact-banner"><Reveal className="container banner-inner"><div><Label>{t.contactLabel}</Label><h2>{locale === "de" ? "Eine große Idee? Lassen Sie sie uns gemeinsam gestalten." : "Have an ambitious idea? Let’s build it together."}</h2><p>{t.contactText}</p></div><Button asChild><Link href={`/${locale}/contact`}>{locale === "de" ? "Projekt besprechen" : "Discuss your project"}<ArrowUpRight size={18} /></Link></Button></Reveal></section>;
 }
 
 export function Why({ locale }: { locale: Locale }) {
