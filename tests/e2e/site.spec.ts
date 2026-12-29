@@ -1,5 +1,28 @@
 import { expect, test } from "@playwright/test";
 
+test("redesigned homepage retains bilingual links and fits the viewport", async ({ page }) => {
+  for (const locale of ["en", "de"] as const) {
+    await page.goto(`/${locale}`);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator(".hero-illustration svg")).toBeVisible();
+    const artwork = await page.locator(".hero-illustration").boundingBox();
+    expect(artwork).not.toBeNull();
+    expect(artwork!.x).toBeGreaterThanOrEqual(0);
+    expect(artwork!.x + artwork!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await expect(page.locator(".nexus-core")).toHaveCount(0);
+    await expect(page.locator(".concept-visual-label")).toContainText(locale === "de" ? "ILLUSTRATION / KONZEPT" : "ILLUSTRATIVE CONCEPT");
+    await expect(page.locator(".home-services .service-card")).toHaveCount(6);
+    await expect(page.locator(".ecosystem-item")).toHaveCount(7);
+    await expect(page.locator(".hero-actions a").first()).toHaveAttribute("href", `/${locale}/contact`);
+    await expect(page.locator(".hero-actions a").nth(1)).toHaveAttribute("href", `/${locale}/services`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await page.locator(".ecosystem-item").evaluateAll((items) => items.every((item) => {
+      const rect = item.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= window.innerWidth;
+    }))).toBe(true);
+  }
+});
+
 test("localized navigation, service links and viewport fit", async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

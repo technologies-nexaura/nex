@@ -1,5 +1,7 @@
 # NexAura Technologies
 
+The homepage's original AI infrastructure illustration is an SVG in `src/components/hero-art.tsx`, with no WebGL requirement.
+
 An English/German Next.js App Router site for an international IT services business. The homepage, six service landing pages, About, Contact and Projects use local structured content. The only example project is explicitly labelled as a concept, not client work.
 
 ## Local development and checks
