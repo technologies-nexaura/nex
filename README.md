@@ -1,46 +1,26 @@
-# Getting Started with Create React App
+# NexAura Technologies
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A responsive Next.js App Router site with English and German home, services, about and contact pages. Each service has a localized landing page. Content and translations are initial editorial copy and should be reviewed before publication.
 
-## Available Scripts
+## Frontend system
 
-In the project directory, you can run:
+Shared colors, spacing, typography, and effects are defined as CSS variables in `src/app/globals.css` and exposed to Tailwind in `tailwind.config.ts`. Reusable navigation, logo, buttons, section headings, service cards, enquiry form, and contact banners live in `src/components`. The navigation adapts at the tablet breakpoint and supports keyboard dismissal; the animated hero and scroll reveals honor reduced-motion preferences. Content stays visible when JavaScript or intersection observers are unavailable.
 
-### `npm start`
+## Run locally
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```bash
+npm install
+npm run dev
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+Visit [http://localhost:3000](http://localhost:3000), which redirects to `/en`. The German site is available at `/de`. Run `npm run build` for a production build and `npm run serve` to serve it.
 
-### `npm test`
+## Configuration
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Copy `.env.example` to `.env.local`. Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (a verified Resend sender) and `CONTACT_EMAIL` to enable enquiry notifications. Without them the form reports that it is not configured. No client acknowledgement, CRM storage, rate limiting or Turnstile protection is implemented yet; do not treat the form as launch-ready.
 
-### `npm run build`
+Vercel Analytics is disabled by default. Set `NEXT_PUBLIC_ENABLE_ANALYTICS=true` to enable it after reviewing applicable privacy and consent requirements.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The previous Sanity insights query remains in `src/lib/insights.ts`, but the new pages currently use local content. A full Sanity Studio, schemas, multilingual content, drafts, visual editing and publishing workflow are planned, not implemented. Similarly, project/case-study pages, industries, blog, legal pages, sitemap, consent management, CI and production deployment remain future work.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Before launch, supply a confirmed domain, company details and legally reviewed Impressum/privacy content; review translations and vendor data-processing arrangements. Configure Vercel and Cloudflare separately. Do not publish placeholder copy as verified business claims.
