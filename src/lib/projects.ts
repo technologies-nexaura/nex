@@ -2,7 +2,8 @@ import type { Locale } from "./content";
 
 export type Project = {
   slug: string;
-  type: "concept" | "internal" | "client";
+  type: "concept" | "internal" | "prototype" | "client";
+  featured?: boolean;
   services: string[];
   images?: { src: string; alt: Record<Locale, string> }[];
   seo?: { title?: Record<Locale, string>; description?: Record<Locale, string> };
@@ -12,6 +13,7 @@ export type Project = {
 export const projects: Project[] = [{
   slug: "knowledge-assistant",
   type: "concept",
+  featured: true,
   services: ["ai-solutions", "software-development"],
   content: {
     en: {

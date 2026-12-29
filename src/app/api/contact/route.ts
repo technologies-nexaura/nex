@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Contact protection unavailable." }, { status: 503 });
   }
 
-  const { name, email, company, country, service, budget, message, locale } = parsed.data;
+  const { name, email, company, country, service, budget, timeline, message, locale } = parsed.data;
   const resend = new Resend(RESEND_API_KEY);
   try {
     const notification = await resend.emails.send({
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       to: CONTACT_EMAIL,
       replyTo: email,
       subject: `New project enquiry: ${service}`,
-      text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "Not specified"}\nCountry: ${country}\nService: ${service}\nBudget: ${budget}\nLanguage: ${locale}\n\n${message}`,
+      text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "Not specified"}\nCountry: ${country}\nService: ${service}\nBudget: ${budget}\nTimeline: ${timeline}\nLanguage: ${locale}\n\n${message}`,
     });
     if (notification.error) {
       console.error("Enquiry notification failed:", notification.error);

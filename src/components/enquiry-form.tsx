@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { ArrowUpRight } from "lucide-react";
-import { budgetOptions, contactSchema, type ContactValues } from "@/lib/contact";
+import { budgetOptions, contactSchema, timelineOptions, type ContactValues } from "@/lib/contact";
 import { copy, services, type Locale } from "@/lib/content";
 import { Button } from "@/components/ui/button";
 
@@ -17,7 +17,8 @@ export function EnquiryForm({ locale }: { locale: Locale }) {
   const widget = useRef<TurnstileInstance>(null);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ContactValues>({ resolver: zodResolver(contactSchema) });
-  const budgets = de ? ["Unter 5.000 €", "5.000 – 10.000 €", "10.000 – 25.000 €", "25.000 – 50.000 €", "Über 50.000 €", "Noch offen"] : ["Under €5,000", "€5,000 – €10,000", "€10,000 – €25,000", "€25,000 – €50,000", "Over €50,000", "Not decided yet"];
+  const budgets = de ? ["Unter 2.500 €", "2.500 – 5.000 €", "5.000 – 10.000 €", "10.000 – 25.000 €", "25.000 – 50.000 €", "50.000 € und mehr"] : ["Under €2,500", "€2,500 – €5,000", "€5,000 – €10,000", "€10,000 – €25,000", "€25,000 – €50,000", "€50,000+"];
+  const timelines = de ? ["Sofort", "Innerhalb eines Monats", "Innerhalb von drei Monaten", "Flexibel"] : ["Immediately", "Within 1 month", "Within 3 months", "Flexible"];
   const required = de ? "Bitte geben Sie einen gültigen Wert ein." : "Please enter a valid value.";
 
   async function submit(values: ContactValues) {
@@ -56,6 +57,7 @@ export function EnquiryForm({ locale }: { locale: Locale }) {
       <label>{t.service}<select defaultValue="" required aria-invalid={!!errors.service} aria-describedby={errors.service ? "service-error" : undefined} {...register("service")}><option value="" disabled>{t.choose}</option>{services.map((service) => <option key={service.slug} value={service.slug}>{service[locale].title}</option>)}</select>{errors.service && <span id="service-error">{required}</span>}</label>
       <label>{t.budget}<select defaultValue="" required aria-invalid={!!errors.budget} aria-describedby={errors.budget ? "budget-error" : undefined} {...register("budget")}><option value="" disabled>{de ? "Budget auswählen" : "Select a budget"}</option>{budgetOptions.map((option, index) => <option key={option} value={option}>{budgets[index]}</option>)}</select>{errors.budget && <span id="budget-error">{required}</span>}</label>
     </div>
+    <label>{de ? "Projektzeitplan" : "Project timeline"}<select defaultValue="" required aria-invalid={!!errors.timeline} aria-describedby={errors.timeline ? "timeline-error" : undefined} {...register("timeline")}><option value="" disabled>{de ? "Zeitrahmen auswählen" : "Select a timeline"}</option>{timelineOptions.map((option, index) => <option key={option} value={option}>{timelines[index]}</option>)}</select>{errors.timeline && <span id="timeline-error">{required}</span>}</label>
     <label>{t.message}<textarea rows={5} required placeholder={t.messagePlaceholder} aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} {...register("message")} />{errors.message && <span id="message-error">{de ? "Bitte beschreiben Sie Ihr Projekt mit mindestens 10 Zeichen." : "Please describe your project in at least 10 characters."}</span>}</label>
     <label className="consent-label"><input type="checkbox" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "consent-error" : undefined} {...register("consent")} /><span>{de ? "Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage verarbeitet und zur Kontaktaufnahme verwendet werden." : "I agree to my details being processed to handle my enquiry and contact me about it."}</span></label>
     {errors.consent && <p className="field-error" id="consent-error">{de ? "Bitte bestätigen Sie Ihre Einwilligung." : "Please confirm your consent."}</p>}

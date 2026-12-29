@@ -31,6 +31,7 @@ test("contact form validates required fields without sending", async ({ page }) 
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(page.getByText("Please enter a valid email address.")).toBeVisible();
+  await expect(page.getByLabel("Project timeline")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -42,6 +43,8 @@ test("portfolio filters distinguish concepts from client projects", async ({ pag
   await expect(page.getByText("No projects have been published in this category yet.")).toBeVisible();
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(page.getByRole("link", { name: /Knowledge assistant concept/ })).toBeVisible();
+  await page.getByLabel("Technology").selectOption({ label: "Web interface" });
+  await expect(page.getByRole("link", { name: /Knowledge assistant concept/ })).toBeVisible();
 });
 
 test("localized pages have canonical and language metadata", async ({ page }, testInfo) => {
@@ -52,7 +55,8 @@ test("localized pages have canonical and language metadata", async ({ page }, te
     ["cloud-solutions", "cloud-loesungen"], ["software-development", "softwareentwicklung"],
     ["media-design", "medien-design"], ["it-consulting", "it-beratung"],
   ];
-  const pairs = [["", ""], ["about", "about"], ["contact", "contact"], ["services", "services"], ["projects", "projects"], ["projects/knowledge-assistant", "projects/knowledge-assistant"], ...slugs.map(([en, de]) => [`services/${en}`, `services/${de}`])];
+  const industrySlugs = ["healthcare", "finance-fintech", "ecommerce-retail", "manufacturing", "logistics", "education", "professional-services", "technology-startups"];
+  const pairs = [["", ""], ["about", "about"], ["contact", "contact"], ["services", "services"], ["projects", "projects"], ["projects/knowledge-assistant", "projects/knowledge-assistant"], ["industries", "industries"], ...industrySlugs.map((slug) => [`industries/${slug}`, `industries/${slug}`]), ...slugs.map(([en, de]) => [`services/${en}`, `services/${de}`])];
   for (const [en, de] of pairs) {
     for (const locale of ["en", "de"] as const) {
       const path = `/${locale}${(locale === "en" ? en : de) ? `/${locale === "en" ? en : de}` : ""}`;
@@ -68,6 +72,19 @@ test("localized pages have canonical and language metadata", async ({ page }, te
   const sitemap = await page.request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   expect(await sitemap.text()).toContain("https://example.com/de/services/ki-loesungen");
+  expect(await sitemap.text()).toContain("https://example.com/de/industries/healthcare");
   const robots = await page.request.get("/robots.txt");
   expect(await robots.text()).toContain("https://example.com/sitemap.xml");
+});
+
+test("portfolio aliases and legal drafts", async ({ page }) => {
+  const projectRedirect = await page.request.get("/portfolio/knowledge-assistant", { maxRedirects: 0 });
+  expect(projectRedirect.status()).toBe(308);
+  expect(projectRedirect.headers().location).toBe("/en/projects/knowledge-assistant");
+  const listingRedirect = await page.request.get("/de/portfolio", { maxRedirects: 0 });
+  expect(listingRedirect.status()).toBe(308);
+  expect(listingRedirect.headers().location).toBe("/de/projects");
+  await page.goto("/de/legal/privacy");
+  await expect(page.getByRole("heading", { name: "Datenschutz", exact: true })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });

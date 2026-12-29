@@ -14,7 +14,8 @@ const companySchema = z.object({
 });
 const projectSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  classification: z.enum(["client", "concept", "internal"]),
+  classification: z.enum(["client", "concept", "internal", "prototype"]),
+  featured: z.boolean().nullable().optional(),
   clientPermission: z.boolean().optional(),
   title: localizedText, category: localizedText, description: localizedText,
   challenge: localizedText, solution: localizedText, implementation: localizedText,
@@ -43,11 +44,11 @@ export async function getCompany() {
 export async function getProjects(): Promise<Project[]> {
   const sanity = client();
   if (!sanity) return localProjects;
-  const data: unknown = await sanity.fetch('*[_type == "project"] | order(_updatedAt desc){"slug":slug.current,classification,clientPermission,title,category,description,challenge,solution,implementation,technologies,outcomes,services,images[]{"src":asset->url,alt},seo{title,description}}', {}, { next: { revalidate: 60 } });
+  const data: unknown = await sanity.fetch('*[_type == "project"] | order(featured desc, _updatedAt desc){"slug":slug.current,classification,featured,clientPermission,title,category,description,challenge,solution,implementation,technologies,outcomes,services,images[]{"src":asset->url,alt},seo{title,description}}', {}, { next: { revalidate: 60 } });
   const entries = z.array(projectSchema).parse(data);
   if (!entries.length) return localProjects;
   return entries.filter((entry) => entry.classification !== "client" || entry.clientPermission === true).map((entry) => ({
-    slug: entry.slug, type: entry.classification, services: entry.services ?? [],
+    slug: entry.slug, type: entry.classification, featured: entry.featured ?? false, services: entry.services ?? [],
     images: entry.images ?? [],
     seo: entry.seo ?? undefined,
     content: {

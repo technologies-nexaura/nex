@@ -51,7 +51,8 @@ const project = defineType({
   name: "project", title: "Portfolio project", type: "document",
   fields: [
     defineField({ name: "slug", title: "Shared English/German URL slug", type: "slug", options: { source: "title.en", maxLength: 80 }, validation: (rule) => rule.required() }),
-    defineField({ name: "classification", type: "string", options: { list: [{ title: "Concept (not client work)", value: "concept" }, { title: "Internal demonstration", value: "internal" }, { title: "Verified client project", value: "client" }] }, validation: (rule) => rule.required() }),
+    defineField({ name: "classification", type: "string", options: { list: [{ title: "Concept (not client work)", value: "concept" }, { title: "Internal project", value: "internal" }, { title: "Experimental prototype", value: "prototype" }, { title: "Verified client project", value: "client" }] }, validation: (rule) => rule.required() }),
+    defineField({ name: "featured", title: "Featured project", type: "boolean", initialValue: false }),
     defineField({ name: "clientPermission", title: "Client work is verified and approved for publication", type: "boolean", initialValue: false, hidden: ({ document }) => document?.classification !== "client", validation: (rule) => rule.custom((value, context) => context.document?.classification !== "client" || value === true ? true : "Confirm approval before publishing client work.") }),
     defineField({ name: "title", type: "localizedString", validation: (rule) => rule.required() }),
     defineField({ name: "category", type: "localizedString", validation: (rule) => rule.required() }),

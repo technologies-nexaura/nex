@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const budgetOptions = ["under-5000", "5000-10000", "10000-25000", "25000-50000", "50000-plus", "undecided"] as const;
+export const budgetOptions = ["under-2500", "2500-5000", "5000-10000", "10000-25000", "25000-50000", "50000-plus"] as const;
+export const timelineOptions = ["immediately", "within-1-month", "within-3-months", "flexible"] as const;
 export const serviceOptions = ["ai-solutions", "ai-automation", "cloud-solutions", "software-development", "media-design", "it-consulting"] as const;
 
 export const contactSchema = z.object({
@@ -10,6 +11,7 @@ export const contactSchema = z.object({
   country: z.string().trim().min(2).max(100),
   service: z.enum(serviceOptions),
   budget: z.enum(budgetOptions),
+  timeline: z.enum(timelineOptions),
   message: z.string().trim().min(10).max(5000),
   consent: z.literal(true),
 });

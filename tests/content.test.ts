@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { contactSchema, submissionSchema } from "../src/lib/contact";
+import { budgetOptions, contactSchema, submissionSchema, timelineOptions } from "../src/lib/contact";
 import { locales, services, servicePath } from "../src/lib/content";
 import { serviceDetails } from "../src/lib/service-details";
 import { projects } from "../src/lib/projects";
 import { jsonLd, pageMetadata } from "../src/lib/seo";
+import { industries } from "../src/lib/industries";
 
-const valid = { name: "Jane Smith", email: "jane@example.com", company: "", country: "Germany", service: "ai-solutions", budget: "undecided", message: "We need help with our knowledge base.", consent: true };
+const valid = { name: "Jane Smith", email: "jane@example.com", company: "", country: "Germany", service: "ai-solutions", budget: "2500-5000", timeline: "flexible", message: "We need help with our knowledge base.", consent: true };
 
 describe("enquiry validation", () => {
   it("accepts a complete enquiry and requires a security token for submission", () => {
@@ -14,9 +15,15 @@ describe("enquiry validation", () => {
     expect(submissionSchema.safeParse({ ...valid, locale: "en", token: "verified-token" }).success).toBe(true);
   });
   it("rejects invalid email, service, budget, country, message and consent", () => {
-    for (const patch of [{ email: "wrong" }, { service: "other" }, { budget: "" }, { country: "" }, { message: "short" }, { consent: false }]) {
+    for (const patch of [{ email: "wrong" }, { service: "other" }, { budget: "" }, { timeline: "" }, { country: "" }, { message: "short" }, { consent: false }]) {
       expect(contactSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
     }
+  });
+  it("accepts each requested budget and timeline", () => {
+    expect(budgetOptions).toHaveLength(6);
+    expect(timelineOptions).toHaveLength(4);
+    for (const budget of budgetOptions) expect(contactSchema.safeParse({ ...valid, budget }).success).toBe(true);
+    for (const timeline of timelineOptions) expect(contactSchema.safeParse({ ...valid, timeline }).success).toBe(true);
   });
 });
 
@@ -36,6 +43,14 @@ describe("localized content", () => {
   it("labels the example as a concept and has both translations", () => {
     expect(projects[0].type).toBe("concept");
     for (const locale of locales) expect(projects[0].content[locale].outcomes).toBeTruthy();
+  });
+  it("provides unique bilingual industry content and valid related services", () => {
+    expect(industries).toHaveLength(8);
+    expect(new Set(industries.map((industry) => industry.slug)).size).toBe(8);
+    for (const industry of industries) {
+      for (const locale of locales) expect(Object.values(industry[locale]).every(Boolean)).toBe(true);
+      expect(industry.services.every((slug) => services.some((service) => service.slug === slug))).toBe(true);
+    }
   });
   it("creates language alternates only with a configured domain and escapes JSON-LD", () => {
     const original = process.env.NEXT_PUBLIC_SITE_URL;
