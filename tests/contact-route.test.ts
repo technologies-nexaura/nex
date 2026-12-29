@@ -14,7 +14,7 @@ function request(body: unknown) { return new Request("http://localhost/api/conta
 beforeEach(() => {
   for (const key of envKeys) process.env[key] = "test";
   mocks.limit.mockReset().mockResolvedValue({ success: true });
-  mocks.send.mockReset().mockResolvedValue({ error: null });
+  mocks.send.mockReset().mockResolvedValue({ data: { id: "email-id" }, error: null });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 })));
 });
 afterEach(() => {
@@ -56,9 +56,30 @@ describe("contact endpoint", () => {
     expect(mocks.send).not.toHaveBeenCalled();
   });
   it("does not claim the enquiry failed when only the acknowledgement fails", async () => {
-    mocks.send.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: "failure" } });
+    mocks.send.mockResolvedValueOnce({ data: { id: "email-id" }, error: null }).mockResolvedValueOnce({ error: { message: "failure" } });
     const response = await POST(request(valid));
     expect(await response.json()).toEqual({ success: true, acknowledged: false });
+  });
+  it("reports notification failure without attempting an acknowledgement", async () => {
+    mocks.send.mockResolvedValueOnce({ error: { message: "provider rejected notification" } });
+    const response = await POST(request(valid));
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ code: "DELIVERY_UNCONFIRMED" });
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+  });
+  it("does not claim success without a provider acceptance id", async () => {
+    mocks.send.mockResolvedValueOnce({ data: null, error: null });
+    const response = await POST(request(valid));
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ code: "DELIVERY_UNCONFIRMED" });
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+  });
+  it("distinguishes a protection outage from missing configuration", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 503 })));
+    const response = await POST(request(valid));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "Verification unavailable." });
+    expect(mocks.send).not.toHaveBeenCalled();
   });
   it("fails closed when the limiter is unavailable", async () => {
     mocks.limit.mockRejectedValue(new Error("unavailable"));

@@ -69,4 +69,27 @@ const project = defineType({
   preview: { select: { title: "title.en", subtitle: "classification" } },
 });
 
-export const schemaTypes = [localizedString, localizedText, localizedList, seo, contentBlock, company, project];
+const serviceContent = defineType({
+  name: "serviceContent", title: "Service page content", type: "object",
+  fields: [
+    defineField({ name: "value", title: "Introduction", type: "text", validation: (rule) => rule.required() }),
+    ...["problems", "capabilities", "technologies", "useCases", "deliverables"].map((name) => defineField({ name, type: "array", of: [defineArrayMember({ type: "string" })], validation: (rule) => rule.required().min(1) })),
+    defineField({ name: "process", type: "text", validation: (rule) => rule.required() }),
+    defineField({ name: "benefits", type: "text", validation: (rule) => rule.required() }),
+    defineField({ name: "faq", title: "Frequently asked questions", type: "array", of: [defineArrayMember({ type: "object", fields: [
+      defineField({ name: "question", type: "string", validation: (rule) => rule.required() }),
+      defineField({ name: "answer", type: "text", validation: (rule) => rule.required() }),
+    ] })], validation: (rule) => rule.required().min(1) }),
+  ],
+});
+const serviceLanding = defineType({
+  name: "serviceLanding", title: "Service landing page", type: "document",
+  fields: [
+    defineField({ name: "serviceKey", title: "Service", type: "string", options: { list: ["ai-solutions", "ai-automation", "cloud-solutions", "software-development", "media-design", "it-consulting"] }, validation: (rule) => rule.required() }),
+    defineField({ name: "en", title: "English", type: "serviceContent", validation: (rule) => rule.required() }),
+    defineField({ name: "de", title: "German", type: "serviceContent", validation: (rule) => rule.required() }),
+  ],
+  preview: { select: { title: "serviceKey" } },
+});
+
+export const schemaTypes = [localizedString, localizedText, localizedList, seo, contentBlock, company, project, serviceContent, serviceLanding];

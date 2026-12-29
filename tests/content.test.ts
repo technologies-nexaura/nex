@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { budgetOptions, contactSchema, submissionSchema, timelineOptions } from "../src/lib/contact";
 import { locales, services, servicePath } from "../src/lib/content";
-import { serviceDetails } from "../src/lib/service-details";
+import { serviceDeliverables, serviceDetails } from "../src/lib/service-details";
 import { projects } from "../src/lib/projects";
 import { jsonLd, pageMetadata } from "../src/lib/seo";
-import { industries } from "../src/lib/industries";
+import { industries, industryExamples } from "../src/lib/industries";
 
 const valid = { name: "Jane Smith", email: "jane@example.com", company: "", country: "Germany", service: "ai-solutions", budget: "2500-5000", timeline: "flexible", message: "We need help with our knowledge base.", consent: true };
 
@@ -37,6 +37,7 @@ describe("localized content", () => {
         expect(detail.capabilities.length).toBeGreaterThan(0);
         expect(detail.useCases.length).toBeGreaterThan(0);
         expect(detail.faq.length).toBeGreaterThan(1);
+        expect(serviceDeliverables[service.slug][locale].length).toBeGreaterThan(1);
       }
     }
   });
@@ -48,7 +49,10 @@ describe("localized content", () => {
     expect(industries).toHaveLength(8);
     expect(new Set(industries.map((industry) => industry.slug)).size).toBe(8);
     for (const industry of industries) {
-      for (const locale of locales) expect(Object.values(industry[locale]).every(Boolean)).toBe(true);
+      for (const locale of locales) {
+        expect(Object.values(industry[locale]).every(Boolean)).toBe(true);
+        expect(industryExamples[industry.slug][locale]).toBeTruthy();
+      }
       expect(industry.services.every((slug) => services.some((service) => service.slug === slug))).toBe(true);
     }
   });

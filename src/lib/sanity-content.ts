@@ -1,6 +1,8 @@
 import { createClient } from "@sanity/client";
 import { z } from "zod";
 import { projects as localProjects, type Project } from "./projects";
+import { serviceBenefits, serviceDeliverables, serviceDetails } from "./service-details";
+import { serviceOptions } from "./contact";
 
 const localizedText = z.object({ en: z.string().min(1), de: z.string().min(1) });
 const localizedArray = z.object({ en: z.array(z.string()).min(1), de: z.array(z.string()).min(1) });
@@ -24,6 +26,29 @@ const projectSchema = z.object({
   images: z.array(z.object({ src: z.string().url().startsWith("https://cdn.sanity.io/"), alt: localizedText })).nullable().optional(),
   seo: seoSchema,
 });
+const serviceContentSchema = z.object({
+  value: z.string().min(1),
+  problems: z.array(z.string().min(1)).min(1),
+  capabilities: z.array(z.string().min(1)).min(1),
+  technologies: z.array(z.string().min(1)).min(1),
+  useCases: z.array(z.string().min(1)).min(1),
+  deliverables: z.array(z.string().min(1)).min(1),
+  process: z.string().min(1),
+  benefits: z.string().min(1),
+  faq: z.array(z.object({ question: z.string().min(1), answer: z.string().min(1) })).min(1),
+});
+
+export async function getServiceLanding(slug: typeof serviceOptions[number]) {
+  const sanity = client();
+  if (sanity) {
+    const data: unknown = await sanity.fetch('*[_type == "serviceLanding" && serviceKey == $slug] | order(_updatedAt desc)[0]{en,de}', { slug }, { next: { revalidate: 60 } });
+    if (data !== null) return z.object({ en: serviceContentSchema, de: serviceContentSchema }).parse(data);
+  }
+  return {
+    en: { ...serviceDetails[slug].en, deliverables: serviceDeliverables[slug].en, benefits: serviceBenefits[slug].en },
+    de: { ...serviceDetails[slug].de, deliverables: serviceDeliverables[slug].de, benefits: serviceBenefits[slug].de },
+  };
+}
 
 function client() {
   const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;

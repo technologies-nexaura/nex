@@ -56,7 +56,7 @@ export const serviceDetails: Record<string, Record<Locale, Detail>> = {
       value: "Modernize infrastructure with a cloud approach that balances reliability, security and cost.",
       problems: ["Infrastructure changes are slow or hard to reproduce.", "Limited visibility makes operating costs and responsibilities unclear."],
       capabilities: ["Cloud readiness and architecture assessment", "Migration planning and infrastructure automation", "Deployment pipelines, monitoring and operational handover"],
-      technologies: ["AWS and Microsoft Azure", "Containers and infrastructure as code", "CI/CD and observability"],
+      technologies: ["Cloud infrastructure platforms", "Containers and infrastructure as code", "CI/CD and observability"],
       useCases: ["Plan a phased migration of an existing web application.", "Create repeatable environments for product development."],
       process: "We assess workloads and constraints, design a target architecture, plan migration in stages and validate operations with your team.",
       faq: [{ question: "Do we need to move everything at once?", answer: "No. Migration can be staged around dependencies, business risk and priorities." }, { question: "Can you work with our existing cloud provider?", answer: "We can assess your current environment and agree on an approach suited to the platforms and skills you already use." }],
@@ -65,7 +65,7 @@ export const serviceDetails: Record<string, Record<Locale, Detail>> = {
       value: "Modernisieren Sie Ihre Infrastruktur mit einem Cloud-Ansatz, der Zuverlässigkeit, Sicherheit und Kosten berücksichtigt.",
       problems: ["Infrastrukturänderungen sind langsam oder schwer reproduzierbar.", "Fehlende Transparenz erschwert die Kontrolle von Kosten und Zuständigkeiten."],
       capabilities: ["Cloud-Readiness und Architekturbewertung", "Migrationsplanung und Infrastrukturautomatisierung", "Deployment-Pipelines, Monitoring und Betriebsübergabe"],
-      technologies: ["AWS und Microsoft Azure", "Container und Infrastructure as Code", "CI/CD und Observability"],
+      technologies: ["Cloud-Infrastrukturplattformen", "Container und Infrastructure as Code", "CI/CD und Observability"],
       useCases: ["Die schrittweise Migration einer bestehenden Webanwendung planen.", "Reproduzierbare Umgebungen für die Produktentwicklung schaffen."],
       process: "Wir prüfen Workloads und Rahmenbedingungen, entwerfen eine Zielarchitektur und planen Migration und Betriebsübergabe in Etappen.",
       faq: [{ question: "Müssen wir alles gleichzeitig migrieren?", answer: "Nein. Die Migration kann anhand von Abhängigkeiten, Risiken und Prioritäten gestaffelt erfolgen." }, { question: "Arbeiten Sie mit unserem bestehenden Cloud-Anbieter?", answer: "Wir können Ihre bestehende Umgebung prüfen und einen passenden Ansatz für vorhandene Plattformen und Kompetenzen abstimmen." }],
@@ -76,7 +76,7 @@ export const serviceDetails: Record<string, Record<Locale, Detail>> = {
       value: "Build maintainable software that fits your workflows and can evolve with your business.",
       problems: ["Disconnected tools force teams to duplicate work.", "A new product needs a clear path from idea to reliable release."],
       capabilities: ["Product discovery and technical architecture", "Web application and API development", "Integration, testing and ongoing improvement"],
-      technologies: ["TypeScript, React and Next.js", "REST APIs and relational databases", "Cloud deployment and CI/CD"],
+      technologies: ["Web application frameworks", "REST APIs and relational databases", "Cloud deployment and CI/CD"],
       useCases: ["Build a customer portal connected to existing systems.", "Develop an internal dashboard for a specific operational workflow."],
       process: "We define outcomes and priorities, design the architecture, deliver in increments and test with stakeholders throughout.",
       faq: [{ question: "Can you integrate existing software?", answer: "Where documented interfaces and appropriate access are available, integration can be part of the project scope." }, { question: "Who owns the code?", answer: "Ownership, handover and maintenance terms should be agreed in the project contract before work starts." }],
@@ -85,7 +85,7 @@ export const serviceDetails: Record<string, Record<Locale, Detail>> = {
       value: "Entwickeln Sie wartbare Software, die zu Ihren Abläufen passt und mit Ihrem Unternehmen wachsen kann.",
       problems: ["Getrennte Werkzeuge verursachen doppelte Arbeit.", "Ein neues Produkt braucht einen klaren Weg von der Idee zur zuverlässigen Veröffentlichung."],
       capabilities: ["Produktfindung und technische Architektur", "Entwicklung von Webanwendungen und APIs", "Integration, Tests und kontinuierliche Verbesserung"],
-      technologies: ["TypeScript, React und Next.js", "REST-APIs und relationale Datenbanken", "Cloud-Deployment und CI/CD"],
+      technologies: ["Frameworks für Webanwendungen", "REST-APIs und relationale Datenbanken", "Cloud-Deployment und CI/CD"],
       useCases: ["Ein Kundenportal mit bestehenden Systemen verbinden.", "Ein internes Dashboard für einen konkreten Geschäftsprozess entwickeln."],
       process: "Wir definieren Ziele und Prioritäten, entwerfen die Architektur und liefern schrittweise mit regelmäßigen Tests und Abstimmungen.",
       faq: [{ question: "Können bestehende Anwendungen integriert werden?", answer: "Wenn dokumentierte Schnittstellen und passende Zugriffsrechte vorhanden sind, kann die Integration Teil des Projekts sein." }, { question: "Wem gehört der Quellcode?", answer: "Eigentum, Übergabe und Wartung sollten vor Projektbeginn vertraglich vereinbart werden." }],
@@ -116,7 +116,7 @@ export const serviceDetails: Record<string, Record<Locale, Detail>> = {
       value: "Make digital products easier to use and help your brand communicate consistently across channels.",
       problems: ["Users struggle to complete important tasks.", "Inconsistent interfaces and content weaken the overall experience."],
       capabilities: ["User journeys, wireframes and interactive prototypes", "Accessible interface and design system foundations", "Brand assets and social media creative"],
-      technologies: ["Figma and interactive prototypes", "Design tokens and component libraries", "Responsive web and content formats"],
+      technologies: ["Interactive prototyping tools", "Design tokens and component libraries", "Responsive web and content formats"],
       useCases: ["Simplify onboarding for a business application.", "Create a consistent visual system for a website and social channels."],
       process: "We clarify audience and goals, map key journeys, prototype solutions and refine them with feedback before handover.",
       faq: [{ question: "Can design work with our existing brand?", answer: "Yes. We can work within existing guidelines or identify areas that need a consistent visual direction." }, { question: "Do you consider accessibility?", answer: "Accessibility is considered in interaction, contrast and content structure; formal conformance requires further assessment and testing." }],
@@ -125,11 +125,38 @@ export const serviceDetails: Record<string, Record<Locale, Detail>> = {
       value: "Machen Sie digitale Produkte verständlicher und stärken Sie einen konsistenten Markenauftritt über alle Kanäle.",
       problems: ["Nutzende können wichtige Aufgaben nur schwer abschließen.", "Uneinheitliche Oberflächen und Inhalte schwächen das Gesamterlebnis."],
       capabilities: ["User Journeys, Wireframes und interaktive Prototypen", "Barrierebewusste Oberflächen und Designsystem-Grundlagen", "Markenelemente und Social-Media-Gestaltung"],
-      technologies: ["Figma und interaktive Prototypen", "Design Tokens und Komponentenbibliotheken", "Responsive Web- und Content-Formate"],
+      technologies: ["Werkzeuge für interaktive Prototypen", "Design Tokens und Komponentenbibliotheken", "Responsive Web- und Content-Formate"],
       useCases: ["Das Onboarding einer Geschäftsanwendung vereinfachen.", "Ein konsistentes visuelles System für Website und Social Media entwickeln."],
       process: "Wir klären Zielgruppe und Ziele, gestalten zentrale Abläufe, testen Prototypen anhand von Feedback und bereiten die Übergabe vor.",
       faq: [{ question: "Können bestehende Markenrichtlinien genutzt werden?", answer: "Ja. Wir können vorhandene Richtlinien anwenden oder Bereiche für eine einheitliche Gestaltung identifizieren." }, { question: "Berücksichtigen Sie Barrierefreiheit?", answer: "Wir berücksichtigen Interaktion, Kontrast und Inhaltsstruktur. Ein formaler Konformitätsnachweis erfordert zusätzliche Prüfungen." }],
     },
+  },
+};
+
+export const serviceDeliverables: Record<string, Record<Locale, string[]>> = {
+  "ai-solutions": {
+    en: ["Use-case and data-access assessment", "An agreed prototype or application with evaluation criteria", "Integration and handover documentation"],
+    de: ["Bewertung von Anwendungsfall und Datenzugriff", "Ein vereinbarter Prototyp oder eine Anwendung mit Bewertungskriterien", "Dokumentation zu Integration und Übergabe"],
+  },
+  "ai-automation": {
+    en: ["Workflow map and exception-handling plan", "Configured automation and agreed integrations", "Test cases and operating guidance"],
+    de: ["Prozessübersicht und Plan zur Ausnahmebehandlung", "Eingerichtete Automatisierung und vereinbarte Schnittstellen", "Testfälle und Hinweise zum Betrieb"],
+  },
+  "cloud-solutions": {
+    en: ["Architecture and migration plan", "Agreed infrastructure configuration and deployment pipelines", "Operational documentation and handover"],
+    de: ["Architektur- und Migrationsplan", "Vereinbarte Infrastrukturkonfiguration und Deployment-Pipelines", "Betriebsdokumentation und Übergabe"],
+  },
+  "software-development": {
+    en: ["Prioritized scope and solution architecture", "Tested application and agreed integrations", "Source code and deployment documentation as agreed"],
+    de: ["Priorisierter Leistungsumfang und Lösungsarchitektur", "Getestete Anwendung und vereinbarte Schnittstellen", "Quellcode und Deployment-Dokumentation nach Vereinbarung"],
+  },
+  "media-design": {
+    en: ["User flows and design concepts", "Agreed interface designs or creative assets", "Reusable design guidance and handover files"],
+    de: ["Nutzerabläufe und Gestaltungskonzepte", "Vereinbarte Oberflächendesigns oder Gestaltungsmaterialien", "Wiederverwendbare Gestaltungsrichtlinien und Übergabedateien"],
+  },
+  "it-consulting": {
+    en: ["Assessment of the current technology landscape", "Options, risks and documented recommendations", "Prioritized roadmap and next steps"],
+    de: ["Bewertung der bestehenden Technologielandschaft", "Optionen, Risiken und dokumentierte Empfehlungen", "Priorisierte Roadmap und nächste Schritte"],
   },
 };
 

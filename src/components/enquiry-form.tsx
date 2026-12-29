@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { budgetOptions, contactSchema, timelineOptions, type ContactValues } from "@/lib/contact";
 import { copy, services, type Locale } from "@/lib/content";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,8 @@ export function EnquiryForm({ locale }: { locale: Locale }) {
     try {
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...values, locale, token }) });
       if (!response.ok) {
-        setStatus({ ok: false, message: response.status === 503 ? t.unconfigured : response.status === 429 ? (de ? "Zu viele Anfragen. Bitte versuchen Sie es später erneut." : "Too many requests. Please try again later.") : t.error });
+        const error: { code?: string } = await response.json();
+        setStatus({ ok: false, message: error.code === "NOT_CONFIGURED" ? t.unconfigured : error.code === "DELIVERY_UNCONFIRMED" ? (de ? "Der Sendestatus konnte nicht bestätigt werden. Bitte prüfen Sie vor einem erneuten Versuch, ob Ihre Anfrage bereits eingegangen ist." : "We couldn't confirm whether your enquiry was sent. Please check before submitting it again.") : response.status === 429 ? (de ? "Zu viele Anfragen. Bitte versuchen Sie es später erneut." : "Too many requests. Please try again later.") : response.status === 503 ? (de ? "Die Sicherheitsprüfung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut." : "The security service is temporarily unavailable. Please try again later.") : t.error });
         return;
       }
       const result: { acknowledged?: boolean } = await response.json();
@@ -61,6 +63,7 @@ export function EnquiryForm({ locale }: { locale: Locale }) {
     <label>{t.message}<textarea rows={5} required placeholder={t.messagePlaceholder} aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} {...register("message")} />{errors.message && <span id="message-error">{de ? "Bitte beschreiben Sie Ihr Projekt mit mindestens 10 Zeichen." : "Please describe your project in at least 10 characters."}</span>}</label>
     <label className="consent-label"><input type="checkbox" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "consent-error" : undefined} {...register("consent")} /><span>{de ? "Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage verarbeitet und zur Kontaktaufnahme verwendet werden." : "I agree to my details being processed to handle my enquiry and contact me about it."}</span></label>
     {errors.consent && <p className="field-error" id="consent-error">{de ? "Bitte bestätigen Sie Ihre Einwilligung." : "Please confirm your consent."}</p>}
+    <p><Link className="inline-link" href={`/${locale}/legal/privacy`}>{de ? "Datenschutzhinweise (Entwurf)" : "Privacy notice (draft)"}</Link></p>
     {siteKey ? <Turnstile ref={widget} siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken("")} onError={() => { setToken(""); setStatus({ ok: false, message: de ? "Die Sicherheitsprüfung konnte nicht geladen werden." : "The security check could not be loaded." }); }} options={{ theme: "dark", language: locale, size: "flexible" }} /> : <p className="field-error">{t.unconfigured}</p>}
     <Button type="submit" disabled={isSubmitting || !siteKey}>{isSubmitting ? t.sending : t.send}<ArrowUpRight size={17} /></Button>
     {status && <p className={status.ok ? "form-status success" : "form-status error"} role="status">{status.message}</p>}

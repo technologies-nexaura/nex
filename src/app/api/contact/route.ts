@@ -6,7 +6,8 @@ import { submissionSchema } from "@/lib/contact";
 export async function POST(request: Request) {
   const { RESEND_API_KEY, CONTACT_EMAIL, RESEND_FROM_EMAIL, TURNSTILE_SECRET_KEY, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = process.env;
   if (!RESEND_API_KEY || !CONTACT_EMAIL || !RESEND_FROM_EMAIL || !TURNSTILE_SECRET_KEY || !UPSTASH_REDIS_REST_URL || !UPSTASH_REDIS_REST_TOKEN) {
-    return Response.json({ error: "Contact form is not configured." }, { status: 503 });
+    console.error("Contact form configuration is incomplete.");
+    return Response.json({ error: "Contact form is not configured.", code: "NOT_CONFIGURED" }, { status: 503 });
   }
 
   if (Number(request.headers.get("content-length")) > 16_384) return Response.json({ error: "Request too large." }, { status: 413 });
@@ -57,13 +58,13 @@ export async function POST(request: Request) {
       subject: `New project enquiry: ${service}`,
       text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "Not specified"}\nCountry: ${country}\nService: ${service}\nBudget: ${budget}\nTimeline: ${timeline}\nLanguage: ${locale}\n\n${message}`,
     });
-    if (notification.error) {
+    if (notification.error || !notification.data?.id) {
       console.error("Enquiry notification failed:", notification.error);
-      return Response.json({ error: "Enquiry delivery failed." }, { status: 502 });
+      return Response.json({ error: "Enquiry delivery could not be confirmed.", code: "DELIVERY_UNCONFIRMED" }, { status: 502 });
     }
   } catch (error) {
     console.error("Enquiry notification failed:", error);
-    return Response.json({ error: "Enquiry delivery failed." }, { status: 502 });
+    return Response.json({ error: "Enquiry delivery could not be confirmed.", code: "DELIVERY_UNCONFIRMED" }, { status: 502 });
   }
 
   let acknowledged = false;
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
         ? `Guten Tag ${name},\n\nvielen Dank für Ihre Anfrage an NexAura Technologies. Wir haben Ihre Nachricht erhalten und melden uns bei Ihnen.\n\nFreundliche Grüße\nNexAura Technologies`
         : `Hello ${name},\n\nThank you for contacting NexAura Technologies. We have received your enquiry and will be in touch.\n\nBest regards,\nNexAura Technologies`,
     });
-    if (result.error) console.error("Acknowledgement email failed:", result.error);
+    if (result.error || !result.data?.id) console.error("Acknowledgement email could not be confirmed:", result.error);
     else acknowledged = true;
   } catch (error) {
     console.error("Acknowledgement email failed:", error);

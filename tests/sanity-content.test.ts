@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock("@sanity/client", () => ({ createClient: () => ({ fetch: mocks.fetch }) }));
-import { getCompany, getProjects } from "../src/lib/sanity-content";
+import { getCompany, getProjects, getServiceLanding } from "../src/lib/sanity-content";
 
 const originalId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
 const originalDataset = process.env.NEXT_PUBLIC_SANITY_DATASET;
@@ -42,5 +42,14 @@ describe("Sanity published content", () => {
   it("reads a valid bilingual company document", async () => {
     mocks.fetch.mockResolvedValue({ title: text, introduction: text, overview: text, sections: [{ heading: text, body: text }] });
     expect((await getCompany())?.title.de).toBe("Deutscher Text");
+  });
+  it("uses a localized published service document and falls back when absent", async () => {
+    mocks.fetch.mockResolvedValueOnce(null);
+    expect((await getServiceLanding("ai-solutions")).en.deliverables.length).toBeGreaterThan(0);
+    const detail = { value: "Intro", problems: ["Problem"], capabilities: ["Capability"], technologies: ["Technology"], useCases: ["Example"], deliverables: ["Deliverable"], process: "Process", benefits: "Benefit", faq: [{ question: "Question", answer: "Answer" }] };
+    mocks.fetch.mockResolvedValueOnce({ en: detail, de: { ...detail, value: "Einleitung" } });
+    expect((await getServiceLanding("ai-solutions")).de.value).toBe("Einleitung");
+    mocks.fetch.mockResolvedValueOnce({ en: detail });
+    await expect(getServiceLanding("ai-solutions")).rejects.toThrow();
   });
 });
