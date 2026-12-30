@@ -37,7 +37,7 @@ export function EnquiryForm({ locale }: { locale: Locale }) {
       }
       const result: { acknowledged?: boolean } = await response.json();
       reset();
-      setStatus({ ok: true, message: result.acknowledged ? t.success : (de ? "Ihre Anfrage wurde gesendet. Eine Bestätigungs-E-Mail konnte nicht zugestellt werden." : "Your enquiry was sent, but we couldn't send a confirmation email.") });
+      setStatus({ ok: true, message: result.acknowledged ? t.success : (de ? "Ihre Anfrage wurde zur Zustellung angenommen. Eine Bestätigungs-E-Mail konnte nicht bestätigt werden." : "Your enquiry was accepted for delivery, but we couldn't confirm the acknowledgement email.") });
     } catch {
       setStatus({ ok: false, message: de ? "Der Sendestatus konnte nicht bestätigt werden. Bitte prüfen Sie Ihre Verbindung, bevor Sie es erneut versuchen." : "We couldn't confirm whether your enquiry was sent. Please check your connection before trying again." });
     } finally {

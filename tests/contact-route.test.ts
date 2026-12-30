@@ -86,4 +86,20 @@ describe("contact endpoint", () => {
     expect((await POST(request(valid))).status).toBe(503);
     expect(mocks.send).not.toHaveBeenCalled();
   });
+  it("does not log provider errors that might contain personal data", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      mocks.send.mockRejectedValueOnce(new Error(`provider rejected ${valid.email}`));
+      expect((await POST(request(valid))).status).toBe(502);
+      expect(JSON.stringify(log.mock.calls)).not.toContain(valid.email);
+    } finally {
+      log.mockRestore();
+    }
+  });
+  it("rejects malformed or oversized submissions before sending", async () => {
+    const malformed = new Request("http://localhost/api/contact", { method: "POST", body: "{" });
+    expect((await POST(malformed)).status).toBe(400);
+    expect((await POST(request({ ...valid, message: "x".repeat(17_000) }))).status).toBe(413);
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
 });

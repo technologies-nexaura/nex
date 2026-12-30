@@ -30,10 +30,12 @@ describe("Sanity published content", () => {
     expect((await getProjects())[0].slug).toBe("knowledge-assistant");
   });
   it("maps bilingual project content and blocks unapproved client projects", async () => {
-    mocks.fetch.mockResolvedValue([project, { ...project, slug: "client", classification: "client", clientPermission: false }]);
+    mocks.fetch.mockResolvedValue([{ ...project, architecture: text, features: { en: ["Feature"], de: ["Funktion"] }, applications: { en: ["Application"], de: ["Anwendung"] } }, { ...project, slug: "client", classification: "client", clientPermission: false }]);
     const result = await getProjects();
     expect(result).toHaveLength(1);
     expect(result[0].content.de.implementation).toBe("Deutscher Text");
+    expect(result[0].content.de.architecture).toBe("Deutscher Text");
+    expect(result[0].content.de.features).toEqual(["Funktion"]);
   });
   it("surfaces malformed published content rather than displaying incorrect data", async () => {
     mocks.fetch.mockResolvedValue([{ ...project, title: { en: "Only English" } }]);

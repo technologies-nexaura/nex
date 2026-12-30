@@ -43,8 +43,8 @@ export async function POST(request: Request) {
     if (!result || typeof result !== "object" || !("success" in result) || result.success !== true) {
       return Response.json({ error: "Verification failed." }, { status: 400 });
     }
-  } catch (error) {
-    console.error("Contact protection failed:", error);
+  } catch {
+    console.error("Contact protection failed; check the rate limiter and verification service.");
     return Response.json({ error: "Contact protection unavailable." }, { status: 503 });
   }
 
@@ -59,11 +59,11 @@ export async function POST(request: Request) {
       text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "Not specified"}\nCountry: ${country}\nService: ${service}\nBudget: ${budget}\nTimeline: ${timeline}\nLanguage: ${locale}\n\n${message}`,
     });
     if (notification.error || !notification.data?.id) {
-      console.error("Enquiry notification failed:", notification.error);
+      console.error("Enquiry notification was not confirmed by the email provider.");
       return Response.json({ error: "Enquiry delivery could not be confirmed.", code: "DELIVERY_UNCONFIRMED" }, { status: 502 });
     }
-  } catch (error) {
-    console.error("Enquiry notification failed:", error);
+  } catch {
+    console.error("Enquiry notification request failed; provider acceptance is unknown.");
     return Response.json({ error: "Enquiry delivery could not be confirmed.", code: "DELIVERY_UNCONFIRMED" }, { status: 502 });
   }
 
@@ -74,13 +74,13 @@ export async function POST(request: Request) {
       to: email,
       subject: locale === "de" ? "Ihre Anfrage an NexAura Technologies" : "Your enquiry to NexAura Technologies",
       text: locale === "de"
-        ? `Guten Tag ${name},\n\nvielen Dank für Ihre Anfrage an NexAura Technologies. Wir haben Ihre Nachricht erhalten und melden uns bei Ihnen.\n\nFreundliche Grüße\nNexAura Technologies`
-        : `Hello ${name},\n\nThank you for contacting NexAura Technologies. We have received your enquiry and will be in touch.\n\nBest regards,\nNexAura Technologies`,
+        ? `Guten Tag ${name},\n\nvielen Dank für Ihre Anfrage an NexAura Technologies. Ihre Anfrage wurde zur Zustellung an unser Team übergeben.\n\nFreundliche Grüße\nNexAura Technologies`
+        : `Hello ${name},\n\nThank you for contacting NexAura Technologies. Your enquiry has been submitted for delivery to our team.\n\nBest regards,\nNexAura Technologies`,
     });
-    if (result.error || !result.data?.id) console.error("Acknowledgement email could not be confirmed:", result.error);
+    if (result.error || !result.data?.id) console.error("Acknowledgement email was not confirmed by the email provider.");
     else acknowledged = true;
-  } catch (error) {
-    console.error("Acknowledgement email failed:", error);
+  } catch {
+    console.error("Acknowledgement email request failed; provider acceptance is unknown.");
   }
   return Response.json({ success: true, acknowledged });
 }

@@ -80,7 +80,7 @@ test("contact form submits the completed enquiry and reports acknowledgement sta
   await page.getByLabel("Project description").fill("We need help organizing our internal knowledge.");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Send enquiry" }).click();
-  await expect(page.getByRole("status")).toContainText("couldn't send a confirmation email");
+  await expect(page.getByRole("status")).toContainText("couldn't confirm the acknowledgement email");
   expect(submitted).toMatchObject({ name: "Jane Smith", email: "jane@example.com", company: "Example company", country: "Germany", service: "ai-solutions", budget: "2500-5000", timeline: "flexible", consent: true, locale: "en", token: "test-token" });
   await expect(page.getByLabel("Full name")).toHaveValue("");
 });
@@ -94,6 +94,23 @@ test("portfolio filters distinguish concepts from client projects", async ({ pag
   await expect(page.getByRole("link", { name: /Knowledge assistant concept/ })).toBeVisible();
   await page.getByLabel("Technology").selectOption({ label: "Web interface" });
   await expect(page.getByRole("link", { name: /Knowledge assistant concept/ })).toBeVisible();
+});
+
+test("language switch preserves localized service routes and concept details", async ({ page }) => {
+  await page.goto("/en/services/ai-solutions");
+  const toggle = page.locator('button[aria-controls="main-navigation"]');
+  if (await toggle.isVisible()) await toggle.click();
+  await page.getByRole("link", { name: "Deutsch" }).click();
+  await expect(page).toHaveURL(/\/de\/services\/ki-loesungen$/);
+  if (await toggle.isVisible()) await toggle.click();
+  await page.getByRole("link", { name: "English", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/services\/ai-solutions$/);
+  await page.goto("/en/projects/knowledge-assistant");
+  await expect(page.getByText("CONCEPT – NOT CLIENT WORK", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Architecture overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Key features" })).toBeVisible();
+  await page.goto("/de/projects/knowledge-assistant");
+  await expect(page.getByRole("heading", { name: "Architekturüberblick" })).toBeVisible();
 });
 
 test("service, project, industry and legal pages fit the viewport in both languages", async ({ page }) => {

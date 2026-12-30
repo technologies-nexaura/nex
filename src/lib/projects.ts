@@ -7,7 +7,7 @@ export type Project = {
   services: string[];
   images?: { src: string; alt: Record<Locale, string> }[];
   seo?: { title?: Record<Locale, string>; description?: Record<Locale, string> };
-  content: Record<Locale, { title: string; category: string; description: string; challenge: string; solution: string; implementation: string; technologies: string[]; outcomes: string }>;
+  content: Record<Locale, { title: string; category: string; description: string; challenge: string; solution: string; implementation: string; technologies: string[]; outcomes: string; architecture?: string; features?: string[]; applications?: string[] }>;
 };
 
 export const projects: Project[] = [{
@@ -23,6 +23,9 @@ export const projects: Project[] = [{
       challenge: "Teams often spend time navigating scattered documentation and need a way to identify relevant, current sources.",
       solution: "The proposed concept combines document retrieval, source references and a review-oriented interface. It is a design scenario, not a delivered client project.",
       implementation: "A possible implementation would index approved documents, retrieve relevant passages and show citations for human review.",
+      architecture: "A proposed pipeline connects approved document sources to an indexing service, permission-aware retrieval and a review interface with citations. Access controls and document updates would be designed during discovery.",
+      features: ["Search approved documents", "Show sources alongside suggested answers", "Support human review and access controls"],
+      applications: ["Finding internal policies", "Exploring product documentation", "Supporting knowledge discovery for service teams"],
       technologies: ["Retrieval-augmented generation", "Access-controlled knowledge sources", "Web interface"],
       outcomes: "No measured outcomes: this is an illustrative concept, not a deployed product.",
     },
@@ -33,6 +36,9 @@ export const projects: Project[] = [{
       challenge: "Teams suchen häufig in verteilten Dokumenten und benötigen einen Weg zu relevanten, aktuellen Quellen.",
       solution: "Das vorgeschlagene Konzept verbindet Dokumentensuche, Quellenangaben und eine prüfbare Oberfläche. Es handelt sich nicht um ein umgesetztes Kundenprojekt.",
       implementation: "Eine mögliche Umsetzung würde freigegebene Dokumente indexieren, relevante Textstellen abrufen und Quellen zur menschlichen Prüfung anzeigen.",
+      architecture: "Eine mögliche Architektur verbindet freigegebene Dokumentenquellen mit Indexierung, berechtigungsabhängiger Suche und einer Oberfläche zur Prüfung von Antworten und Quellen. Zugriffsrechte und Dokumentenaktualisierungen würden in der Analysephase geplant.",
+      features: ["Freigegebene Dokumente durchsuchen", "Quellen zu Antwortvorschlägen anzeigen", "Menschliche Prüfung und Zugriffskontrollen unterstützen"],
+      applications: ["Interne Richtlinien finden", "Produktdokumentation durchsuchen", "Serviceteams bei der Wissenssuche unterstützen"],
       technologies: ["Retrieval-Augmented Generation", "Zugriffsgeschützte Wissensquellen", "Weboberfläche"],
       outcomes: "Keine gemessenen Ergebnisse: Dies ist ein illustratives Konzept, kein eingesetztes Produkt.",
     },

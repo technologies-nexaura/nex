@@ -21,6 +21,7 @@ const projectSchema = z.object({
   clientPermission: z.boolean().optional(),
   title: localizedText, category: localizedText, description: localizedText,
   challenge: localizedText, solution: localizedText, implementation: localizedText,
+  architecture: localizedText.nullable().optional(), features: localizedArray.nullable().optional(), applications: localizedArray.nullable().optional(),
   technologies: localizedArray, outcomes: localizedText,
   services: z.array(z.string()).nullable().optional(),
   images: z.array(z.object({ src: z.string().url().startsWith("https://cdn.sanity.io/"), alt: localizedText })).nullable().optional(),
@@ -69,7 +70,7 @@ export async function getCompany() {
 export async function getProjects(): Promise<Project[]> {
   const sanity = client();
   if (!sanity) return localProjects;
-  const data: unknown = await sanity.fetch('*[_type == "project"] | order(featured desc, _updatedAt desc){"slug":slug.current,classification,featured,clientPermission,title,category,description,challenge,solution,implementation,technologies,outcomes,services,images[]{"src":asset->url,alt},seo{title,description}}', {}, { next: { revalidate: 60 } });
+  const data: unknown = await sanity.fetch('*[_type == "project"] | order(featured desc, _updatedAt desc){"slug":slug.current,classification,featured,clientPermission,title,category,description,challenge,solution,implementation,architecture,features,applications,technologies,outcomes,services,images[]{"src":asset->url,alt},seo{title,description}}', {}, { next: { revalidate: 60 } });
   const entries = z.array(projectSchema).parse(data);
   if (!entries.length) return localProjects;
   return entries.filter((entry) => entry.classification !== "client" || entry.clientPermission === true).map((entry) => ({
@@ -77,8 +78,8 @@ export async function getProjects(): Promise<Project[]> {
     images: entry.images ?? [],
     seo: entry.seo ?? undefined,
     content: {
-      en: { title: entry.title.en, category: entry.category.en, description: entry.description.en, challenge: entry.challenge.en, solution: entry.solution.en, implementation: entry.implementation.en, technologies: entry.technologies.en, outcomes: entry.outcomes.en },
-      de: { title: entry.title.de, category: entry.category.de, description: entry.description.de, challenge: entry.challenge.de, solution: entry.solution.de, implementation: entry.implementation.de, technologies: entry.technologies.de, outcomes: entry.outcomes.de },
+      en: { title: entry.title.en, category: entry.category.en, description: entry.description.en, challenge: entry.challenge.en, solution: entry.solution.en, implementation: entry.implementation.en, architecture: entry.architecture?.en, features: entry.features?.en, applications: entry.applications?.en, technologies: entry.technologies.en, outcomes: entry.outcomes.en },
+      de: { title: entry.title.de, category: entry.category.de, description: entry.description.de, challenge: entry.challenge.de, solution: entry.solution.de, implementation: entry.implementation.de, architecture: entry.architecture?.de, features: entry.features?.de, applications: entry.applications?.de, technologies: entry.technologies.de, outcomes: entry.outcomes.de },
     },
   }));
 }
