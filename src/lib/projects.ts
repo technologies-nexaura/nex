@@ -10,6 +10,10 @@ export type Project = {
   content: Record<Locale, { title: string; category: string; description: string; challenge: string; solution: string; implementation: string; technologies: string[]; outcomes: string; architecture?: string; features?: string[]; applications?: string[] }>;
 };
 
+export function filterProjects(projects: Project[], locale: Locale, type: Project["type"] | "all", category: string, technology: string): Project[] {
+  return projects.filter((project) => (type === "all" || project.type === type) && (!category || project.content[locale].category === category) && (!technology || project.content[locale].technologies.includes(technology)));
+}
+
 export const projects: Project[] = [{
   slug: "knowledge-assistant",
   type: "concept",

@@ -1,7 +1,7 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { Resend } from "resend";
-import { submissionSchema } from "@/lib/contact";
+import { enquiryConsent, submissionSchema } from "@/lib/contact";
 
 export async function POST(request: Request) {
   const { RESEND_API_KEY, CONTACT_EMAIL, RESEND_FROM_EMAIL, TURNSTILE_SECRET_KEY, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = process.env;
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
       to: CONTACT_EMAIL,
       replyTo: email,
       subject: `New project enquiry: ${service}`,
-      text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "Not specified"}\nCountry: ${country}\nService: ${service}\nBudget: ${budget}\nTimeline: ${timeline}\nLanguage: ${locale}\n\n${message}`,
+      text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "Not specified"}\nCountry: ${country}\nService: ${service}\nBudget: ${budget}\nTimeline: ${timeline}\nLanguage: ${locale}\nConsent recorded at: ${new Date().toISOString()}\nConsent wording version: ${enquiryConsent.version}\nConsent wording (${locale}): ${enquiryConsent[locale]}\n\n${message}`,
     });
     if (notification.error || !notification.data?.id) {
       console.error("Enquiry notification was not confirmed by the email provider.");

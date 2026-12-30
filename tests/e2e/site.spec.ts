@@ -12,7 +12,9 @@ test("redesigned homepage retains bilingual links and fits the viewport", async 
     await expect(page.locator(".nexus-core")).toHaveCount(0);
     await expect(page.locator(".concept-visual-label")).toContainText(locale === "de" ? "ILLUSTRATION / KONZEPT" : "ILLUSTRATIVE CONCEPT");
     await expect(page.locator(".home-services .service-card")).toHaveCount(6);
-    await expect(page.locator(".ecosystem-item")).toHaveCount(7);
+    await expect(page.locator(".ecosystem-item")).toHaveCount(5);
+    await expect(page.locator(".ecosystem-item-copy p")).toHaveCount(5);
+    await expect(page.locator(".home-showcase")).toContainText(locale === "de" ? "AUSGEWÄHLTE ARBEIT" : "SELECTED WORK");
     await expect(page.locator(".hero-actions a").first()).toHaveAttribute("href", `/${locale}/contact`);
     await expect(page.locator(".hero-actions a").nth(1)).toHaveAttribute("href", `/${locale}/services`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -81,19 +83,61 @@ test("contact form submits the completed enquiry and reports acknowledgement sta
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Send enquiry" }).click();
   await expect(page.getByRole("status")).toContainText("couldn't confirm the acknowledgement email");
-  expect(submitted).toMatchObject({ name: "Jane Smith", email: "jane@example.com", company: "Example company", country: "Germany", service: "ai-solutions", budget: "2500-5000", timeline: "flexible", consent: true, locale: "en", token: "test-token" });
+  expect(submitted).toMatchObject({ name: "Jane Smith", email: "jane@example.com", company: "Example company", country: "Germany", service: "ai-solutions", budget: "2500-5000", timeline: "flexible", consent: true, consentVersion: "2026-12-30", locale: "en", token: "test-token" });
   await expect(page.getByLabel("Full name")).toHaveValue("");
+});
+
+test("German contact form preserves input when delivery is unconfirmed", async ({ page }) => {
+  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", (route) => route.fulfill({
+    contentType: "application/javascript",
+    body: `window.turnstile = { render: function(element, options) { setTimeout(function() { options.callback("test-token"); }, 0); return "test-widget"; }, reset: function() {}, remove: function() {} }; window.onloadTurnstileCallback();`,
+  }));
+  await page.route("**/api/contact", (route) => route.fulfill({ status: 502, json: { code: "DELIVERY_UNCONFIRMED" } }));
+  await page.goto("/de/contact");
+  await page.getByLabel("Vollständiger Name").fill("Alex Beispiel");
+  await page.getByLabel("Geschäftliche E-Mail-Adresse").fill("alex@example.com");
+  await page.getByLabel("Land", { exact: true }).fill("Deutschland");
+  await page.getByLabel("Gewünschte Leistung").selectOption("ai-solutions");
+  await page.getByLabel("Geschätztes Projektbudget").selectOption("2500-5000");
+  await page.getByLabel("Projektzeitplan").selectOption("flexible");
+  await page.getByLabel("Projektbeschreibung").fill("Wir möchten unsere internen Abläufe verbessern.");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Anfrage senden" }).click();
+  await expect(page.getByRole("status")).toContainText("Sendestatus konnte nicht bestätigt werden");
+  await expect(page.getByLabel("Vollständiger Name")).toHaveValue("Alex Beispiel");
 });
 
 test("portfolio filters distinguish concepts from client projects", async ({ page }) => {
   await page.goto("/en/projects");
   await expect(page.getByText("CONCEPT – NOT CLIENT WORK", { exact: false })).toHaveCount(5);
-  await page.getByRole("button", { name: "Client projects", exact: true }).click();
-  await expect(page.getByText("No projects have been published in this category yet.")).toBeVisible();
+  for (const name of ["Client projects", "Internal projects", "Experimental prototypes"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("No projects match the selected filters.");
+  }
+  await page.getByRole("button", { name: "Concept projects", exact: true }).click();
+  await expect(page.locator(".project-grid .project-card")).toHaveCount(5);
   await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(page.getByRole("link", { name: /Knowledge assistant concept/ })).toBeVisible();
+  await page.getByLabel("Category").selectOption({ label: "AI / KNOWLEDGE MANAGEMENT" });
+  await expect(page.locator(".project-grid .project-card")).toHaveCount(1);
   await page.getByLabel("Technology").selectOption({ label: "Web interface" });
-  await expect(page.getByRole("link", { name: /Knowledge assistant concept/ })).toBeVisible();
+  await expect(page.locator(".project-grid .project-card")).toHaveCount(1);
+  await page.getByLabel("Technology").selectOption({ label: "Workflow orchestration" });
+  await expect(page.getByRole("status")).toBeVisible();
+  await page.getByLabel("Technology").selectOption({ label: "Web interface" });
+  await page.getByRole("link", { name: /Knowledge assistant concept/ }).click();
+  await expect(page).toHaveURL(/\/en\/projects\/knowledge-assistant$/);
+  await expect(page.getByText("CONCEPT – NOT CLIENT WORK", { exact: true })).toBeVisible();
+});
+
+test("engagement models are available in both languages", async ({ page }) => {
+  for (const [locale, titles] of [
+    ["en", ["Fixed-Scope Projects", "Dedicated Development Resources", "Technical Consulting", "Ongoing Support & Maintenance"]],
+    ["de", ["Projekte mit festem Umfang", "Dedizierte Entwicklungsressourcen", "Technische Beratung", "Laufender Support & Wartung"]],
+  ] as const) {
+    await page.goto(`/${locale}/about`);
+    for (const title of titles) await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: locale === "de" ? "Zusammenarbeit besprechen" : "Discuss an engagement" })).toHaveCount(4);
+  }
 });
 
 test("language switch preserves localized service routes and concept details", async ({ page }) => {

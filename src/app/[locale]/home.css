@@ -66,6 +66,8 @@
 .ecosystem-items { position: relative; z-index: 1; display: grid; gap: 8px; }
 .ecosystem-item { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 8px 13px; border: 1px solid rgba(130, 179, 218, .19); background: rgba(12, 27, 47, .86); color: #d7e5f6; font-size: 12px; }
 .ecosystem-item svg { color: #80d5ee; flex: none; }
+.ecosystem-item-copy { min-width: 0; }
+.ecosystem-item-copy p { margin: 3px 0 0; color: #aab9ce; font-size: 11px; line-height: 1.4; }
 
 .home-v2 .home-why { background: radial-gradient(ellipse at 15% 50%, rgba(48, 77, 117, .27), transparent 45%), #101b2a; }
 .home-v2 .home-why-grid { gap: 11%; }
